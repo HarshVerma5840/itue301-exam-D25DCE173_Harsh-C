@@ -16,5 +16,6 @@ frontend/dist/
 .DS_Store
 Thumbs.db
 
-# Local exam PDF
+# Local exam PDF and notes
 awdf-qpaper.pdf
+concepts.md

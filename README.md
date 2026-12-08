@@ -34,5 +34,8 @@ npm run dev
 | Before `React.lazy` (Task 1) | `265.67 kB` (gzip: `84.09 kB`) | None (bundled into main) |
 | After `React.lazy` (Task 2) | `270.38 kB` (gzip: `85.61 kB`) | `0.36 kB` (gzip: `0.25 kB`) |
 
-- **Task 3 (Richardson Maturity Model):** _To be added after Task 3_
+### Task 3: Richardson Maturity Model
+- **Level Reached:** **Level 2 (Resources + HTTP Verbs + Status Codes)**
+- **Justification:** The API organizes endpoints around distinct resource URIs (`/api/v1/auth`, `/api/v1/hubs`, `/api/v1/parcels`) and uses appropriate HTTP verbs (`GET`, `POST`, `PATCH`) with semantic status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`). It does not reach Level 3 because responses return JSON data without HATEOAS hypermedia action links.
+
 - **Task 5 (Cache Timing Table & Scaling Analysis):** _To be added after Task 5_
