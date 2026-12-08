@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL, authHeaders } from '../api';
 
-// LoginPage: Public entry page (/) supporting customer/agent login and new customer registration via API.
+// LoginPage: Public entry page (/) supporting customer/agent login, registration, and real demo logins.
 export default function LoginPage() {
   const [isRegisterMode, setIsRegisterMode] = useState(false);
   const [name, setName] = useState('');
@@ -17,7 +17,24 @@ export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  // handleSubmit: Submits login or registration credentials to /api/v1/auth/* and updates AuthContext on login.
+  // performLogin: Calls POST /api/v1/auth/login with the given credentials and updates AuthContext.
+  async function performLogin(loginEmail, loginPassword) {
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/login`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || 'Authentication failed.');
+    }
+
+    login(data.customer, data.token);
+    navigate(data.customer?.role === 'agent' ? '/agent' : '/my-parcels');
+  }
+
+  // handleSubmit: Submits login or registration credentials to /api/v1/auth/*.
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
@@ -25,32 +42,46 @@ export default function LoginPage() {
     setSubmitting(true);
 
     try {
-      const endpoint = isRegisterMode ? '/api/v1/auth/register' : '/api/v1/auth/login';
-      const payload = isRegisterMode
-        ? { name, email, password, phone }
-        : { email, password };
-
-      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify(payload),
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || 'Authentication failed.');
-      }
-
       if (isRegisterMode) {
+        const response = await fetch(`${API_BASE_URL}/api/v1/auth/register`, {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({ name, email, password, phone }),
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || 'Registration failed.');
+        }
+
         setSuccessMsg('Registration successful! Please sign in with your credentials.');
         setIsRegisterMode(false);
         setPassword('');
       } else {
-        login(data.customer, data.token);
-        navigate(data.customer?.role === 'agent' ? '/agent' : '/my-parcels');
+        await performLogin(email, password);
       }
     } catch (err) {
       setError(err.message || 'Unable to connect to the server.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  // handleDemoLogin: Signs in via the real backend API using the seeded demo customer or agent account.
+  async function handleDemoLogin(demoRole) {
+    setError('');
+    setSuccessMsg('');
+    setSubmitting(true);
+
+    const credentials =
+      demoRole === 'agent'
+        ? { email: 'agent@swiftparcel.in', password: 'agent123' }
+        : { email: 'customer@swiftparcel.in', password: 'customer123' };
+
+    try {
+      await performLogin(credentials.email, credentials.password);
+    } catch (err) {
+      setError(err.message || 'Demo login failed.');
     } finally {
       setSubmitting(false);
     }
@@ -126,6 +157,22 @@ export default function LoginPage() {
         </form>
 
         <div className="demo-actions">
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={submitting}
+            onClick={() => handleDemoLogin('customer')}
+          >
+            Demo Customer Login
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={submitting}
+            onClick={() => handleDemoLogin('agent')}
+          >
+            Demo Agent Login
+          </button>
           <button
             type="button"
             className="btn-secondary"

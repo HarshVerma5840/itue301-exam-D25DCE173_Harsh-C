@@ -6,6 +6,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import BookParcelPage from './pages/BookParcelPage';
 import MyParcelsPage from './pages/MyParcelsPage';
+import UserPage from './pages/UserPage';
 
 // Lazy-loaded AgentPanel so its bundle chunk downloads only when /agent is visited.
 const AgentPanel = lazy(() => import('./pages/AgentPanel'));
@@ -31,6 +32,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <MyParcelsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <UserPage />
               </ProtectedRoute>
             }
           />

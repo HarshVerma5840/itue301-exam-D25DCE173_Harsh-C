@@ -56,6 +56,22 @@ async function seedDatabase() {
       console.log('Agent account already exists.');
     }
 
+    const customerEmail = 'customer@swiftparcel.in';
+    const existingCustomer = await Customer.findOne({ email: customerEmail });
+    if (!existingCustomer) {
+      const hashedPassword = await bcrypt.hash('customer123', 10);
+      await Customer.create({
+        name: 'Demo Customer',
+        email: customerEmail,
+        password: hashedPassword,
+        phone: '9876543210',
+        role: 'customer',
+      });
+      console.log('Seeded default customer account (customer@swiftparcel.in / customer123).');
+    } else {
+      console.log('Demo customer account already exists.');
+    }
+
     await mongoose.disconnect();
     console.log('Seeding complete.');
   } catch (err) {
