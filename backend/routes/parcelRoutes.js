@@ -60,6 +60,23 @@ router.post('/', authGuard, authorize('customer'), validateParcel, async (req, r
   }
 });
 
+// GET /api/v1/parcels: Agent-only endpoint listing all parcels for status management.
+router.get('/', authGuard, authorize('agent'), async (req, res, next) => {
+  try {
+    const parcels = await Parcel.find()
+      .sort({ createdAt: -1 })
+      .populate('originHubId', 'name city')
+      .populate('customerId', 'name email');
+
+    return res.status(200).json({
+      success: true,
+      parcels,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 // GET /api/v1/parcels/my: Customer-only endpoint listing the authenticated customer's parcels newest first.
 router.get('/my', authGuard, authorize('customer'), async (req, res, next) => {
   try {
