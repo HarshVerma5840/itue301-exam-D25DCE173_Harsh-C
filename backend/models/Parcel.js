@@ -47,4 +47,7 @@ const parcelSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Compound index to optimize GET /api/v1/parcels/my queries filtered by customerId and sorted newest first.
+parcelSchema.index({ customerId: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Parcel', parcelSchema);
